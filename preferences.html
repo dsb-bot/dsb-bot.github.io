@@ -135,28 +135,28 @@
         </div>
 
         <div class="text-card">
-          <h2>Datenbankauswahl</h2>
+          <h2>Planquelle</h2>
           <br>
-          <h3>Aktuelle Datenbank</h3>
-          <div style="text-align: center;">
-            <p id="current-db">Lade...</p>
-          </div>
-          <br>
-          <h3>Wechsle zwischen verschiedenen Datenbanken</h3>
-          <p>Hier kannst du zwischen allen verfügbaren Datenbanken für DSB-Bot wechseln:</p>
-          <div
-            style="display: flex; flex-direction: column; align-items: stretch; width: 250px; margin: 0 auto; gap: 10px;">
-            <br>
-            <button onclick="setDatabase('dsb-database')">dsb-database</button>
-            <button onclick="setDatabase('dsb-beta-database')">dsb-beta-database</button>
-            <!-- <button onclick="setDatabase('dsb-database-cloudflare')">dsb-database-cloudflare</button> -->
-          </div>
+          <h3>Aktuelle Datenquelle</h3>
+          <p id="current-db">Cloudflare (Standard)</p>
+          <label for="database-choice">Datenbank auswählen</label>
+          <select id="database-choice" onchange="handleDatabaseSourceChange()">
+            <option value="cloudflare">Cloudflare (Standard)</option>
+            <option value="dsb-database">GitHub: dsb-database</option>
+            <option value="dsb-beta-database">GitHub: dsb-beta-database</option>
+          </select>
+          <p id="database-source-status" role="status" aria-live="polite"></p>
+          <p>Cloudflare ist die Standardquelle. Alternativ kannst du die beiden öffentlichen GitHub-Planarchive auswählen. Die Auswahl wird für ein Jahr gespeichert; bekannte alte Datenbank-Cookies bleiben erhalten.</p>
         </div>
       </div>
     </div>
 
+  </div>
+
     <script src="assets/js/script.js"></script>
     <script src="assets/js/theme.js"></script>
+    <script src="assets/js/apiConfig.js"></script>
+    <script src="assets/js/plansApi.js"></script>
     <script src="assets/js/preferences.js"></script>
 
     <footer id="footer">

@@ -1,41 +1,49 @@
-function loadPlan(card) {
-  const url = card.dataset.url;
-  fetch(url)
-    .then(response => response.text())
-    .then(html => {
-      const popup = document.getElementById("iframe-popup");
-      const iframe = document.getElementById("plan-frame");
+async function loadPlan(card) {
+  const popup = document.getElementById("iframe-popup");
+  const iframe = document.getElementById("plan-frame");
+  iframe.setAttribute("sandbox", "");
+  iframe.removeAttribute("srcdoc");
+  iframe.src = "about:blank";
+  popup.style.display = "flex";
 
-      // HTML in das iframe setzen
-      iframe.srcdoc = html;
+  const loadingDocument = document.implementation.createHTMLDocument();
+  loadingDocument.body.textContent = "Plan wird geladen …";
+  iframe.srcdoc = `<!doctype html>${loadingDocument.documentElement.outerHTML}`;
 
-      // Popup anzeigen
-      popup.style.display = "flex";
-    })
-    .catch(err => console.error("Fehler beim Laden:", err));
+  try {
+    const planUrl = card.dataset.url;
+    if (!planUrl) throw new Error("Die Plan-URL fehlt.");
+
+    const response = await fetch(planUrl, { cache: "no-store" });
+    if (!response.ok) throw new Error(`${response.status} ${response.statusText}`);
+
+    const planDocument = new DOMParser().parseFromString(await response.text(), "text/html");
+    const base = planDocument.querySelector("head base") || planDocument.createElement("base");
+    base.href = new URL(".", planUrl).toString();
+    planDocument.head.prepend(base);
+    iframe.srcdoc = `<!doctype html>${planDocument.documentElement.outerHTML}`;
+  } catch (error) {
+    console.error("Fehler beim Laden des Plans:", error);
+    const errorDocument = document.implementation.createHTMLDocument();
+    errorDocument.body.textContent = "Der Plan konnte nicht geladen werden. Bitte lade die Seite neu oder melde den Fehler.";
+    iframe.srcdoc = `<!doctype html>${errorDocument.documentElement.outerHTML}`;
+  }
 }
 
-// Event Listeners für Popup-Schließen
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener("DOMContentLoaded", () => {
   const popup = document.getElementById("iframe-popup");
-
-  // Schließen mit ESC
-  document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && popup.style.display === 'flex') {
-      popup.style.display = 'none';
-    }
+  const iframe = document.getElementById("plan-frame");
+  const closeButton = document.getElementById("close-popup");
+  const closePopup = () => {
+    popup.style.display = "none";
+    iframe.removeAttribute("srcdoc");
+    iframe.src = "about:blank";
+  };
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && popup.style.display === "flex") closePopup();
   });
-
-  // Schließen beim Klick außerhalb
-  popup.addEventListener('click', (event) => {
-    if (event.target === popup) {
-      popup.style.display = 'none';
-    }
+  popup.addEventListener("click", event => {
+    if (event.target === popup) closePopup();
   });
-});
-
-// Schließen-Button
-document.getElementById("close-popup").addEventListener("click", () => {
-  const popup = document.getElementById("iframe-popup");
-  popup.style.display = "none";
+  closeButton.addEventListener("click", closePopup);
 });
